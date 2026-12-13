@@ -20,6 +20,7 @@ jobs:
             S=$(find proj -name settings.gradle.kts | head -1)
             echo "PROJ=$(dirname "$S")" >> "$GITHUB_ENV"
           fi
+          - run: sed -i 's/gemini-2.5-flash/gemini-3.5-flash/' proj/app/src/main/java/uz/sodiqjon/yuraykon/LLM.kt
 
       - uses: actions/setup-java@v4
         with:
