@@ -6,6 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: for f in *.zip; do unzip -o "$f" -d proj; done
+      - run: sed -i 's/gemini-2.5-flash/gemini-3.5-flash/' proj/app/src/main/java/uz/sodiqjon/yuraykon/LLM.kt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
