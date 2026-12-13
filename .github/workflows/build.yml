@@ -1,21 +1,41 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: for f in *.zip; do unzip -o "$f" -d proj; done
-      - run: sed -i 's/gemini-2.5-flash/gemini-3.5-flash/' proj/app/src/main/java/uz/sodiqjon/yuraykon/LLM.kt
+
+      - name: Loyihani tayyorlash
+        run: |
+          shopt -s nullglob
+          if [ -f settings.gradle.kts ]; then
+            echo "PROJ=." >> "$GITHUB_ENV"
+          else
+            rm -rf proj && mkdir proj
+            for f in *.zip; do unzip -oq "$f" -d proj; done
+            S=$(find proj -name settings.gradle.kts | head -1)
+            echo "PROJ=$(dirname "$S")" >> "$GITHUB_ENV"
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: cd proj && gradle assembleDebug --no-daemon
+
+      - name: APK yig'ish
+        working-directory: ${{ env.PROJ }}
+        run: gradle assembleDebug --no-daemon
+
       - uses: actions/upload-artifact@v4
         with:
           name: yuraykon-apk
-          path: proj/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk
+          
